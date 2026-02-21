@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>ShadowGuard AI</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>ShadowGuard AI</h1>
+        <p>Predict Cyber Threats Before They Happen</p>
+
+        <div class="card">
+            <label>Social Exposure (0-10)</label>
+            <input type="number" id="exposure" min="0" max="10" required>
+
+            <label>Password Weakness (0-10)</label>
+            <input type="number" id="weak_password" min="0" max="10" required>
+
+            <label>Data Leakage Risk (0-10)</label>
+            <input type="number" id="data_leakage" min="0" max="10" required>
+
+            <button onclick="checkRisk()">Check My Risk</button>
+
+            <div id="result"></div>
+        </div>
+    </div>
+
+    <script>
+        function checkRisk() {
+            fetch("/predict", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    exposure: document.getElementById("exposure").value,
+                    weak_password: document.getElementById("weak_password").value,
+                    data_leakage: document.getElementById("data_leakage").value
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    let resultDiv = document.getElementById("result");
+                    resultDiv.style.opacity = 0;
+
+                    let color = "white";
+                    if (data.level === "Low Risk") color = "#22c55e";
+                    if (data.level === "Medium Risk") color = "#facc15";
+                    if (data.level === "High Risk") color = "#ef4444";
+
+                    resultDiv.innerHTML =
+                        `<h2>Risk Score: ${data.risk_score}</h2>
+             <h3 style="color:${color}">${data.level}</h3>`;
+
+                    setTimeout(() => {
+                        resultDiv.style.opacity = 1;
+                    }, 200);
+                });
+        }
+    </script>
+
+</body>
+
+</html>
